@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BuildOS real estate ERP prototype</title>
+<meta name="claude:search" content="A clickable prototype of one system that joins ERP, CRM and project management for a real estate developer. Pick a role such as director, project head, site engineer, procurement, stores, accounts, sales, HR, admin, vendor or contractor and work through its screens. It suggests materials for the current construction stage, raises purchase orders, routes approvals and lets vendors acknowledge, dispatch and invoice. Dark navy and copper business app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1222;--p:#101a2f;--p2:#15213b;--ln:#22314f;--ink:#e9edf5;--mu:#93a0bb;--cu:#c8814a;--cu2:#e6a774;--ok:#4fbf8b;--bad:#ec6a71;--warn:#e2b24c;--info:#76a9ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cu2);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.plan td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;grid-template-areas:"h r" "f r"}
+#login .hero:first-child{grid-area:h;padding-bottom:10px}#login .fbox{grid-area:f;padding-top:10px;background:linear-gradient(180deg,#0f1b34,#0a1222)}#login .roles{grid-area:r}
+.ft{font-size:15px;font-weight:600;color:var(--mu)}
+#login .hero{background:linear-gradient(160deg,#13213f,#0a1222 70%);padding:48px clamp(20px,4vw,56px);display:flex;flex-direction:column;gap:22px;border-right:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand i{width:30px;height:30px;border-radius:8px;background:var(--cu);display:grid;place-items:center;font-style:normal;color:#1a0f06;font-weight:700}
+#login h1{font-size:clamp(32px,4.2vw,50px);font-weight:600;letter-spacing:-.02em}
+#login .hero p{color:var(--mu);max-width:46ch;margin:0}
+.flow{display:grid;gap:8px;margin-top:6px}
+.flow button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#ffffff08;border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.flow button:hover{border-color:var(--cu)}
+.flow b{width:26px;height:26px;border-radius:50%;background:var(--p2);display:grid;place-items:center;color:var(--cu2);font-size:13px}
+.flow span small{display:block;color:var(--mu)}
+.roles{padding:40px clamp(16px,3vw,44px);display:flex;flex-direction:column;gap:22px}
+.grp h3{font-size:13px;color:var(--mu);font-weight:500;margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.rc{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px}
+.rc:hover{border-color:var(--cu);background:var(--p2)}
+.rc b{font-size:15px}.rc small{color:var(--mu)}
+.rc select{margin-top:6px;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px;font-size:14px}
+.note{font-size:13px;color:var(--mu)}
+@media(max-width:900px){#login{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"h" "r" "f"}#login .hero{border-right:0;padding:28px 16px}#login .hero:first-child{border-bottom:1px solid var(--ln);gap:14px}.roles{padding:24px 16px}#login .fbox{border-top:1px solid var(--ln)}}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rc{padding:12px}.rc b{font-size:14px}.rc small{font-size:12px}.rc select{grid-column:1/-1}}
+</style>
+<section id="login">
+  <div class="hero">
+    <div class="brand"><i>B</i> BuildOS <span class="note">by Canyon Data Labs</span></div>
+    <h1>One system from purchase order to possession.</h1>
+    <p>ERP, CRM and project control in one place for 400 people: payroll staff, HODs, site teams, contractors and vendors. Each role sees only its own work.</p>
+  </div>
+  <div class="roles" id="roleGrid"></div>
+  <div class="hero fbox"><h3 class="ft">Demo flow: one PO, start to finish</h3>
+    <div class="flow" id="flow"></div>
+    <p class="note">Sample data for demo. Actions save in this browser. <button class="lnk" id="reset" style="background:none;border:0;color:var(--cu2);text-decoration:underline;padding:8px 0;min-height:36px">Reset demo data</button></p>
+  </div>
+</section>
+
+<style>
+#app{display:none;min-height:100vh;grid-template-columns:232px minmax(0,1fr)}
+#app.on{display:grid}
+#side{background:var(--p);border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+.who{background:var(--p2);border-radius:10px;padding:10px 12px}
+.who b{display:block}.who small{color:var(--mu)}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;color:var(--mu);display:flex;justify-content:space-between;align-items:center;min-height:40px}
+#nav button:hover{background:#ffffff0a;color:var(--ink)}
+#nav button.on{background:#c8814a22;color:var(--cu2);font-weight:600}
+.cnt{background:var(--cu);color:#1a0f06;border-radius:10px;font-size:12px;padding:0 7px;font-weight:700}
+#side .sw{margin-top:auto;background:none;border:1px solid var(--ln);border-radius:8px;padding:10px;color:var(--mu)}
+#main{padding:22px clamp(14px,2.6vw,34px) 60px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--mu)}
+@media(max-width:820px){#app.on{grid-template-columns:1fr}
+#side{position:sticky;top:0;z-index:10;height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:10px 12px 0;border-right:0;border-bottom:1px solid var(--ln)}
+#side .brand span.bt{display:none}
+.who{background:none;padding:0}.who b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who small{display:none}
+#side .sw{margin:0;padding:6px 12px;min-height:36px;font-size:13px;grid-row:1;grid-column:3}
+#nav{grid-column:1/-1;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px;margin:0 -12px;padding:0 12px 8px}
+#nav::-webkit-scrollbar{display:none}
+#nav button{flex:none;padding:8px 12px;min-height:40px;gap:6px}
+#main{padding:16px 14px 72px;gap:14px}
+.top h2{font-size:24px}}
+/* components */
+.grid{display:grid;gap:12px}
+.k4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.card h3{font-size:16px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.kpi small{color:var(--mu);display:block}
+.kpi b{font-family:"Inter Tight";font-size:28px;font-weight:600;display:block;margin:2px 0}
+.kpi span{font-size:13px;color:var(--mu)}
+.kpi.hot b{color:var(--cu2)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--mu);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #1b2843;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:#ffffff06}
+.b{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#ffffff12;color:var(--mu);white-space:nowrap}
+.b.ok{background:#4fbf8b22;color:var(--ok)}.b.bad{background:#ec6a7122;color:var(--bad)}.b.warn{background:#e2b24c22;color:var(--warn)}.b.info{background:#76a9ff22;color:var(--info)}.b.cu{background:#c8814a26;color:var(--cu2)}
+.btn{background:var(--cu);color:#1a0f06;border:0;border-radius:8px;padding:8px 14px;font-weight:600;min-height:38px}
+.btn:hover{background:var(--cu2)}
+.btn.g{background:none;border:1px solid var(--ln);color:var(--ink);font-weight:500}
+.btn.g:hover{border-color:var(--cu)}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.btn.red{background:none;border:1px solid #ec6a7155;color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--p);border:1px solid var(--ln);border-radius:20px;padding:6px 14px;color:var(--mu);min-height:36px}
+.chip.on{border-color:var(--cu);color:var(--cu2);background:#c8814a18}
+.bar{height:8px;background:#ffffff10;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cu);border-radius:6px}
+.bar.ok i{background:var(--ok)}
+.mu{color:var(--mu)}.sm{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+input.q,select.f,input.f,textarea.f{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
+input.q{width:96px;text-align:right;padding:6px 8px}
+label.fl{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.stg{font-size:12px;color:var(--mu);text-align:center}
+.stg i{display:block;height:8px;border-radius:4px;background:#ffffff12;margin-bottom:6px;overflow:hidden}
+.stg i u{display:block;height:100%;background:var(--ok)}
+.stg.cur{color:var(--cu2);font-weight:600}.stg.cur i u{background:var(--cu)}
+.stg.done i u{width:100%}
+@media(max-width:700px){.stages{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}}
+.ms{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #1b2843}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--mu)}
+.dot.done{background:var(--ok);border-color:var(--ok)}.dot.wip{border-color:var(--cu);background:#c8814a55}
+.feed div{padding:8px 0;border-bottom:1px solid #1b2843;font-size:13px}
+.feed small{color:var(--mu);display:block}
+.alert{border-left:3px solid var(--cu);background:#c8814a12;padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px}
+/* kanban */
+.kb{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.col h4{margin:0 0 4px;font-size:13px;color:var(--mu);font-weight:500;display:flex;justify-content:space-between}
+.lc{background:var(--p2);border-radius:8px;padding:10px;font-size:13px;display:grid;gap:4px}
+.lc b{font-size:14px}
+/* units */
+.ug{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));gap:4px;font-size:12px}
+.ug div.fl{color:var(--mu);display:grid;place-items:center}
+.ug button{border:0;border-radius:6px;padding:6px 2px;font-size:12px;min-height:30px}
+.u-a{background:#4fbf8b33;color:#bdebd5}.u-b{background:#c8814a55;color:#ffe2c9}.u-h{background:#e2b24c33;color:#f4dfa8}
+/* modal */
+#mw{position:fixed;inset:0;background:#02060fcc;display:none;place-items:center;padding:16px;z-index:20}
+#mw.on{display:grid}
+#md{background:var(--p);border:1px solid var(--ln);border-radius:14px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:20px;display:grid;gap:14px}
+#md h3{font-size:20px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:500;transition:.25s;z-index:30;max-width:90vw}
+#toast{visibility:hidden}#toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+@media(max-width:600px){#toast{bottom:calc(16px + env(safe-area-inset-bottom))}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.steps span{padding:2px 8px;border-radius:6px;background:#ffffff10;color:var(--mu)}
+@media(max-width:600px){
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
+.top{align-items:flex-start}.top>.row{width:100%}
+.card{padding:14px}.kpi b{font-size:22px}.k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn.sm{min-height:40px;padding:6px 12px}
+.kb{grid-template-columns:repeat(6,82vw);scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 6px}.col{scroll-snap-align:start}
+#mw{place-items:end stretch;padding:0}#md{width:100%;max-height:92vh;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#md>.row:last-child .btn{flex:1}
+.ms{grid-template-columns:16px minmax(0,1fr);}.ms>:nth-child(3){grid-column:2;justify-self:start}.stg{font-size:11px;overflow-wrap:anywhere}
+.alert{font-size:13px}
+.plan thead{display:none}.plan,.plan tbody{display:block}
+.plan tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:14px 0;border-bottom:1px solid var(--ln);position:relative}
+.plan td{border:0;padding:0;text-align:start!important;white-space:normal}
+.plan td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}
+.plan td:nth-child(1){position:absolute;right:0;top:12px}.plan td:nth-child(1) input{width:22px;height:22px}
+.plan td:nth-child(1)::before,.plan td:nth-child(2)::before{display:none}
+.plan td:nth-child(2){grid-column:1/-1;padding-right:36px}
+.plan td:nth-child(3){display:none}
+.plan td:nth-child(9){grid-column:span 2}
+.plan input.q{width:100%;text-align:left}
+}
+.steps span.d{background:#4fbf8b22;color:var(--ok)}.steps span.c{background:#c8814a33;color:var(--cu2)}
+</style>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><i>B</i> <span class="bt">BuildOS</span></div>
+    <div class="who" id="who"></div>
+    <nav id="nav"></nav>
+    <button class="sw" id="switch">Switch role</button>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="mw"><div id="md" role="dialog" aria-modal="true"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const T0=new Date();T0.setHours(0,0,0,0);
+const addD=n=>{const d=new Date(T0);d.setDate(d.getDate()+n);return d};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dIn=n=>iso(addD(n));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const days=s=>Math.round((pd(s)-T0)/864e5);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const amt=n=>Math.abs(n)>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':Math.abs(n)>=1e5?'₹'+(n/1e5).toFixed(1)+' L':inr(n);
+const num=(n,d=0)=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:d});
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const GST=0.18;
+
+/* ---------- master data ---------- */
+const MATS={
+ RMC40:{n:'RMC M40 concrete',u:'m³',r:6200,lead:2,moq:6},
+ RMC30:{n:'RMC M30 concrete',u:'m³',r:5600,lead:2,moq:6},
+ TMT:{n:'TMT bars Fe550D 12 to 32 mm',u:'MT',r:58500,lead:5,moq:5},
+ BW:{n:'Binding wire 18 gauge',u:'MT',r:72000,lead:5,moq:0.5},
+ PLY:{n:'Shuttering plywood 12 mm',u:'sheet',r:1450,lead:7,moq:50},
+ PROP:{n:'Steel props, monthly hire',u:'no',r:180,lead:3,moq:100},
+ CB:{n:'Concrete cover blocks',u:'no',r:6,lead:4,moq:1000},
+ WPM:{n:'Podium waterproofing membrane',u:'m²',r:420,lead:10,moq:100},
+ EJF:{n:'Expansion joint filler board',u:'rm',r:260,lead:10,moq:50},
+ CND:{n:'PVC conduit 25 mm, slab embed',u:'m',r:38,lead:4,moq:500},
+ OPC:{n:'Cement OPC 53, 50 kg',u:'bag',r:385,lead:2,moq:200},
+ AAC:{n:'AAC blocks 600×200×200',u:'m³',r:4300,lead:6,moq:20},
+ SAND:{n:'Manufactured sand',u:'m³',r:1500,lead:2,moq:20},
+ TILE:{n:'Vitrified tiles 600×1200',u:'m²',r:780,lead:14,moq:200},
+ TADH:{n:'Tile adhesive, 20 kg',u:'bag',r:520,lead:5,moq:50},
+ PUT:{n:'Wall putty, 40 kg',u:'bag',r:780,lead:4,moq:50},
+ WIRE:{n:'FR copper wire 2.5 sq mm',u:'coil',r:2350,lead:5,moq:20},
+ CPVC:{n:'CPVC pipe 1 inch',u:'m',r:165,lead:6,moq:300},
+};
+const VENDORS={
+ V1:{n:'Shree Ambica Steel',cat:'TMT steel, binding wire',mats:['TMT','BW'],otd:94,rating:4.6},
+ V2:{n:'Sabarmati Ready Mix',cat:'Ready mix concrete',mats:['RMC40','RMC30'],otd:91,rating:4.4},
+ V3:{n:'Navkar Formwork',cat:'Plywood, props, cover blocks',mats:['PLY','PROP','CB'],otd:88,rating:4.2},
+ V4:{n:'AquaShield Systems',cat:'Waterproofing, joint fillers',mats:['WPM','EJF'],otd:86,rating:4.1},
+ V5:{n:'Patel Electricals',cat:'Conduit, wires, CPVC',mats:['CND','WIRE','CPVC'],otd:92,rating:4.5},
+ V6:{n:'Om Build Mart',cat:'Cement, AAC, sand, putty',mats:['OPC','AAC','SAND','PUT'],otd:89,rating:4.3},
+ V7:{n:'Kalpana Tiles',cat:'Tiles, adhesive',mats:['TILE','TADH'],otd:84,rating:4.0},
+};
+const vendorFor=m=>Object.keys(VENDORS).find(v=>VENDORS[v].mats.includes(m));
+const CONTRACTORS={
+ C1:{n:'Mehta Civil Works',scope:'RCC structure labour',p:'P1'},
+ C2:{n:'Shiv Shakti Constructions',scope:'RCC structure labour',p:'P2'},
+ C3:{n:'Rajdeep Finishers',scope:'Tiling and finishing',p:'P3'},
+ C4:{n:'VoltLine MEP',scope:'Electrical and plumbing',p:'P2'},
+ C5:{n:'AquaShield Applicators',scope:'Waterproofing application',p:'P1'},
+ C6:{n:'Kiran Masonry',scope:'Block work and plaster',p:'P2'},
+};
+const STAGES=['Excavation','Foundation','Basement','Podium','Superstructure','Masonry','MEP','Finishing','Facade','Handover'];
+const NORMS0={
+ Foundation:{RMC40:520,TMT:62,BW:0.6,CB:8000,PLY:120},
+ Basement:{RMC40:380,TMT:46,BW:0.45,PLY:360,PROP:850,CB:6500,WPM:900},
+ Podium:{RMC40:320,TMT:42,BW:0.42,PLY:380,PROP:900,CB:6000,WPM:1100,EJF:120,CND:1500},
+ Superstructure:{RMC30:250,TMT:28,BW:0.28,PLY:300,PROP:700,CB:4500,CND:1800},
+ Masonry:{AAC:85,OPC:900,SAND:60},
+ MEP:{WIRE:110,CPVC:950,CND:2200},
+ Finishing:{TILE:1050,TADH:420,PUT:300,OPC:250},
+ Facade:{OPC:200,SAND:20},
+};
+const ROLES={
+ director:{t:'Director',who:'Managing Director',grp:'Management',sees:'Portfolio health, high value approvals, cash',nav:[['dhome','Command centre'],['approvals','Approvals'],['portfolio','Projects'],['cash','Cash position'],['units','Sales inventory']]},
+ projects:{t:'HOD Projects',who:'Head of Projects',grp:'Projects and site',sees:'Stage plan, material planner, quick PO, RA bills',nav:[['cockpit','Project cockpit'],['planner','Material planner'],['pos','Purchase orders'],['rabills','RA bills'],['dprs','Site reports']]},
+ site:{t:'Site Engineer',who:'Site Engineer, Skyline Heights',grp:'Projects and site',sees:'Daily report, indents, material receipt, labour',nav:[['dpr','Daily report'],['indents','Indents'],['grn','Receive material'],['labour','Labour today']]},
+ procurement:{t:'HOD Procurement',who:'Head of Procurement',grp:'Supply chain',sees:'Indent to PO, approvals, vendors, rates',nav:[['prq','Approval queue'],['indents','Indents'],['pos','Purchase orders'],['planner','Material planner'],['vendors','Vendors and rates']]},
+ stores:{t:'Stores',who:'Store Keeper, all sites',grp:'Supply chain',sees:'Site stock, material receipt, issue to work',nav:[['stock','Site stock'],['grn','Receive material'],['issue','Issue material']]},
+ accounts:{t:'Accounts',who:'Accounts Manager',grp:'Back office',sees:'Three way match, vendor pay, RA bills, collections',nav:[['invoices','Vendor invoices'],['rabills','RA bills'],['collections','Customer collections'],['cash','Cash position']]},
+ sales:{t:'Sales and CRM',who:'HOD Sales and CRM',grp:'Sales',sees:'Leads, unit inventory, demand letters',nav:[['leads','Lead pipeline'],['units','Unit inventory'],['collections','Demands and receipts']]},
+ hr:{t:'HR and Admin',who:'HR and Admin Manager',grp:'Back office',sees:'Payroll staff, contractor workforce, attendance',nav:[['people','Headcount'],['attendance','Attendance today'],['workforce','Contractor workforce']]},
+ admin:{t:'System Admin',who:'IT and System Admin',grp:'Back office',sees:'Users and access, approval rules, material norms',nav:[['access','Roles and access'],['rules','Approval rules'],['norms','Material norms'],['audit','Activity log']]},
+ vendor:{t:'Vendor portal',who:'',grp:'External partners',sees:'Own POs, dispatch, invoices, payment status',nav:[['vpos','My purchase orders'],['vinv','Invoices and payments']]},
+ contractor:{t:'Contractor portal',who:'',grp:'External partners',sees:'Work orders, RA bills, labour deployment',nav:[['cwo','Work orders'],['cra','RA bills'],['clab','Labour deployment']]},
+};
+
+/* ---------- seed ---------- */
+function seed(){
+ let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const P={
+  P1:{id:'P1',n:'Skyline Heights',type:'Residential, 2 towers, 3 level podium + 22 floors',city:'Ahmedabad',stage:'Podium',prog:58,plan30:35,
+      area:{Foundation:6800,Basement:9600,Podium:9600,Superstructure:52000,Masonry:52000,MEP:52000,Finishing:42000,Facade:18000},budget:185e7,committed:71e7,spent:62.4e7,
+      ms:[['Raft casting complete','done',-120,15],['Basement slab complete','done',-70,0],['Podium slab level 1','done',-34,0],['Podium slab level 2','wip',6,0],['Podium top slab complete','plan',24,10],['Typical slab 1, both towers','plan',45,0],['Typical slab 5','plan',110,10]]},
+  P2:{id:'P2',n:'Riverside Commerce Park',type:'Commercial, G + 14 offices',city:'Ahmedabad',stage:'Superstructure',prog:46,plan30:14,
+      area:{Superstructure:31000,Masonry:31000,MEP:31000,Finishing:26000,Facade:12000},budget:96e7,committed:48e7,spent:41.5e7,
+      ms:[['Raft casting complete','done',-210,0],['Slab 5 complete','done',-30,0],['Slab 7 complete','wip',8,0],['Slab 10 complete','plan',50,0]]},
+  P3:{id:'P3',n:'Green Meadows Villas',type:'64 row villas',city:'Gandhinagar',stage:'Finishing',prog:64,plan30:22,
+      area:{MEP:21000,Finishing:21000,Facade:9000},budget:58e7,committed:46e7,spent:42.8e7,
+      ms:[['All villa roofs cast','done',-90,0],['Flooring complete, phase 1','done',-12,0],['Flooring complete, phase 2','wip',20,0],['Handover, phase 1','plan',75,0]]},
+ };
+ for(const p of Object.values(P))p.ms=p.ms.map((m,i)=>({id:p.id+'m'+i,n:m[0],st:m[1],d:dIn(m[2]),dem:m[3]}));
+ const stock={P1:{TMT:38,BW:0.6,PLY:520,PROP:2400,CB:12000,CND:2500,OPC:340},P2:{TMT:22,BW:0.4,PLY:610,PROP:1900,CB:9000,CND:1800,RMC30:0,AAC:40,OPC:520,SAND:35},P3:{TILE:2300,TADH:110,PUT:90,OPC:180,WIRE:24,CPVC:600}};
+ const mk=(id,p,v,items,st,ago,ex={})=>({id,p,v,items:items.map(([m,q])=>({m,q,r:MATS[m].r,rc:0})),st,date:dIn(-ago),del:dIn(-ago+7),by:ex.by||'HOD Projects',appr:ex.appr||[],step:ex.step||0,inv:ex.inv||null,veh:ex.veh||'',hist:[{d:dIn(-ago),w:ex.by||'HOD Projects',t:'PO created'}],src:ex.src||'Manual'});
+ const pos=[
+  mk('PO-2612-031','P1','V1',[['TMT',40]],'Dispatched',6,{veh:'GJ01 BX 4471',src:'Podium plan'}),
+  mk('PO-2612-028','P1','V2',[['RMC40',600]],'Acknowledged',9,{src:'Podium plan'}),
+  mk('PO-2612-033','P1','V3',[['PLY',300]],'Approved',2,{src:'Indent IND-115'}),
+  mk('PO-2612-024','P2','V1',[['TMT',25]],'Invoiced',14),
+  mk('PO-2612-019','P3','V7',[['TILE',2400]],'Invoiced',20),
+  mk('PO-2612-035','P2','V6',[['AAC',120]],'Pending approval',1,{appr:['procurement'],by:'HOD Projects'}),
+  mk('PO-2612-037','P2','V2',[['RMC30',900]],'Pending approval',1,{appr:['procurement','director'],step:1}),
+  mk('PO-2612-015','P3','V6',[['PUT',600]],'Paid',28),
+ ];
+ pos[3].items[0].rc=25;pos[3].inv={no:'SAS/2612/118',d:dIn(-4),items:[{q:25,r:58500}],st:'Submitted'};
+ pos[4].items[0].rc=2300;pos[4].inv={no:'KT/INV/7731',d:dIn(-3),items:[{q:2400,r:780}],st:'Submitted'};
+ pos[7].items[0].rc=600;pos[7].inv={no:'OBM/1189',d:dIn(-18),items:[{q:600,r:780}],st:'Paid'};
+ pos.forEach(o=>{if(!o.appr.length&&o.st!=='Pending approval'){const v=o.items.reduce((t,i)=>t+i.q*i.r,0)*1.18;if(v>5e5){o.appr=v<=25e5?['procurement']:['procurement','director'];o.step=o.appr.length}}});
+ pos[6].hist.push({d:dIn(-1),w:'HOD Procurement',t:'Approved, level 1'});
+ const indents=[
+  {id:'IND-118',p:'P1',m:'CB',q:5000,need:dIn(4),st:'Open',by:'Site Engineer',note:'Podium L2 deck, grid C to F'},
+  {id:'IND-119',p:'P2',m:'OPC',q:600,need:dIn(3),st:'Open',by:'Site Engineer, Riverside',note:'Block work floors 3 and 4'},
+  {id:'IND-117',p:'P3',m:'TADH',q:200,need:dIn(-2),st:'Converted',by:'Site Engineer, Green Meadows',note:''},
+ ];
+ const wos=[
+  {id:'WO-021',c:'C1',p:'P1',scope:'RCC frame labour, podium and towers',val:4.2e7,billed:1.9e7},
+  {id:'WO-024',c:'C2',p:'P2',scope:'RCC frame labour, slabs 1 to 14',val:2.8e7,billed:1.3e7},
+  {id:'WO-019',c:'C3',p:'P3',scope:'Tiling, putty and paint, 64 villas',val:1.1e7,billed:0.62e7},
+  {id:'WO-026',c:'C4',p:'P2',scope:'Electrical and plumbing rough in',val:0.9e7,billed:0.21e7},
+  {id:'WO-027',c:'C5',p:'P1',scope:'Podium waterproofing, labour and tools',val:0.35e7,billed:0},
+  {id:'WO-025',c:'C6',p:'P2',scope:'AAC block work and plaster',val:0.75e7,billed:0.18e7},
+ ];
+ const ras=[
+  {id:'RA-07',wo:'WO-021',c:'C1',p:'P1',amt:38.5e5,pct:4.5,d:dIn(-2),st:'Submitted'},
+  {id:'RA-12',wo:'WO-024',c:'C2',p:'P2',amt:27e5,pct:3.8,d:dIn(-6),st:'Certified'},
+  {id:'RA-05',wo:'WO-019',c:'C3',p:'P3',amt:14.2e5,pct:6,d:dIn(-21),st:'Paid'},
+ ];
+ const labour={};labour[iso(T0)]={C1:96,C2:74,C3:48,C4:32,C5:14,C6:24};
+ // units + demands
+ const names=['Amit Patel','Neha Shah','Rohan Mehta','Kavya Joshi','Harsh Trivedi','Pooja Desai','Vivek Agarwal','Riya Bhatt','Karan Modi','Sneha Pandya','Arjun Rao','Isha Kapoor','Manish Jain','Divya Iyer','Nikhil Soni','Ananya Gupta','Rahul Parikh','Meera Nair','Siddharth Vyas','Tanvi Thakkar'];
+ const units=[];const dem=[];
+ for(const t of['A','B'])for(let f=1;f<=22;f++)for(let u=1;u<=4;u++){
+  const id=`${t}-${f}${String(u).padStart(2,'0')}`;const big=u===1||u===4;
+  const price=Math.round((big?1.12e7:0.92e7)+f*0.06e7);
+  const r=rnd();const st=r<0.58?'Booked':r<0.64?'Hold':'Available';
+  const unit={id,t,f,u,type:big?'3 BHK':'2 BHK',price,st,cust:st==='Booked'?names[Math.floor(rnd()*names.length)]:''};
+  units.push(unit);
+  if(st==='Booked'){const paid=rnd()<0.86;dem.push({id:'DM-'+id,unit:id,p:'P1',cust:unit.cust,ms:'Raft casting complete',pct:15,amt:Math.round(price*0.15),raised:dIn(-120),due:dIn(-105),st:paid?'Received':'Overdue'})}
+ }
+ const leads=[
+  ['Jignesh Raval','Website','P1','3 BHK, ₹1.2 Cr','New'],['Farah Sheikh','Channel partner','P1','2 BHK, ₹95 L','New'],['Dev Malhotra','Walk in','P2','Office 1800 sq ft','New'],
+  ['Prachi Kulkarni','Property portal','P1','3 BHK, ₹1.3 Cr','Contacted'],['Hemant Chauhan','Referral','P1','2 BHK, ₹90 L','Contacted'],['Bhavin Shah','Website','P3','Villa, ₹1.8 Cr','Contacted'],
+  ['Ritu Saxena','Channel partner','P1','3 BHK, ₹1.25 Cr','Site visit'],['Omkar Joshi','Walk in','P2','Office 2400 sq ft','Site visit'],['Nisha Purohit','Property portal','P1','2 BHK, ₹98 L','Site visit'],
+  ['Yash Kothari','Referral','P1','3 BHK, ₹1.35 Cr','Negotiation'],['Aarti Menon','Website','P3','Villa, ₹1.9 Cr','Negotiation'],
+  ['Sameer Doshi','Channel partner','P1','2 BHK, ₹94 L','Booked'],['Lata Rana','Walk in','P1','3 BHK, ₹1.28 Cr','Booked'],
+  ['Kunal Bhatia','Property portal','P2','Office 1200 sq ft','Lost'],
+ ].map((l,i)=>({id:'L'+(101+i),n:l[0],src:l[1],p:l[2],need:l[3],st:l[4],next:dIn(i%5),owner:['Sales exec 1','Sales exec 2','Sales exec 3'][i%3]}));
+ const emps=[
+  ['Managing Director','Management','Head office'],['HOD Projects','Projects','Head office'],['HOD Procurement','Procurement','Head office'],['HOD Sales and CRM','Sales','Head office'],['HOD Finance','Accounts','Head office'],['HR and Admin Manager','HR and Admin','Head office'],
+  ['Project Manager, Skyline Heights','Projects','Skyline Heights'],['Site Engineer, Tower A','Projects','Skyline Heights'],['Site Engineer, Tower B','Projects','Skyline Heights'],['QA QC Engineer','Projects','Skyline Heights'],['Store Keeper','Stores','Skyline Heights'],
+  ['Project Manager, Riverside','Projects','Riverside Commerce Park'],['Site Engineer','Projects','Riverside Commerce Park'],['Store Keeper','Stores','Riverside Commerce Park'],
+  ['Site Engineer','Projects','Green Meadows Villas'],['Accounts Executive','Accounts','Head office'],['Purchase Executive','Procurement','Head office'],['Sales Executive','Sales','Sales lounge'],['CRM Executive','Sales','Head office'],['Admin Executive','HR and Admin','Head office'],
+ ];
+ return {v:3,P,stock,pos,indents,wos,ras,labour,units,dem,leads,dprs:[
+  {d:dIn(-1),p:'P1',act:'Podium L2 deck, shuttering and rebar',prog:58,lab:96,issues:'Cover block shortage at grid D. Indent IND-118 raised.',by:'Site Engineer'},
+  {d:dIn(-1),p:'P2',act:'Slab 7 rebar',prog:46,lab:74,issues:'None',by:'Site Engineer, Riverside'},
+ ],issues:[],emps,th1:5e5,th2:25e5,norms:JSON.parse(JSON.stringify(NORMS0)),
+ log:[{d:dIn(-1),w:'HOD Procurement',t:'Approved PO-2612-037 at level 1'},{d:dIn(-1),w:'Site Engineer',t:'Raised indent IND-118 for cover blocks'},{d:dIn(-2),w:'Mehta Civil Works',t:'Submitted RA-07 for ₹38.5 L'}],
+ ui:{role:null,view:null,proj:'P1',vendor:'V1',con:'C1',tower:'A',posf:'Open',lstage:'All',demf:'Open',planTab:'cur'}};
+}
+const KEY='cdl-buildos-v3';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||S.v!==3)S=window.claude?.hot?.data?.v===3?window.claude.hot.data:seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+/* ---------- domain logic ---------- */
+const poVal=po=>sum(po.items,i=>i.q*i.r)*(1+GST);
+const poOpenQty=(p,m)=>sum(S.pos.filter(o=>o.p===p&&['Pending approval','Approved','Acknowledged','Dispatched','Part received'].includes(o.st)),o=>sum(o.items.filter(i=>i.m===m),i=>i.q-i.rc));
+const OPEN=['Pending approval','Approved','Acknowledged','Dispatched','Part received'];
+const who=()=>S.ui.role==='vendor'?VENDORS[S.ui.vendor].n:S.ui.role==='contractor'?CONTRACTORS[S.ui.con].n:ROLES[S.ui.role].t;
+const log=t=>{S.log.unshift({d:iso(T0),w:who(),t});S.log=S.log.slice(0,80)};
+function plan(pid,which){
+ const p=S.P[pid];const ci=STAGES.indexOf(p.stage);
+ const stg=which==='next'?STAGES[ci+1]:p.stage;
+ const norms=S.norms[stg]||{};const area=p.area[stg]||0;
+ const prog=which==='next'?0:p.prog;const horizon=which==='next'?12:p.plan30;
+ return {stg,area,prog,horizon,rows:Object.entries(norms).map(([m,n])=>{
+  const boq=n*area/1000;const done=boq*prog/100;const rem=boq-done;
+  const need=Math.min(rem,boq*horizon/100);const stk=S.stock[pid]?.[m]||0;const op=poOpenQty(pid,m);
+  const mt=MATS[m];let rec=Math.max(0,need-stk-op);if(rec>0)rec=Math.ceil(rec/mt.moq)*mt.moq;
+  rec=+rec.toFixed(2);
+  const cover=need>0?(stk+op)/(need/30):99;const orderBy=Math.max(0,Math.floor(cover-mt.lead));
+  return {m,boq,done,need,stk,op,rec,v:vendorFor(m),orderBy,urgent:rec>0&&orderBy<=2};
+ })};
+}
+function createPO(p,v,items,src){
+ const id='PO-2612-'+String(40+S.pos.length).padStart(3,'0');
+ const po={id,p,v,items:items.map(i=>({m:i.m,q:+i.q,r:+i.r||MATS[i.m].r,rc:0})),st:'',date:iso(T0),del:dIn(Math.max(...items.map(i=>MATS[i.m].lead))+1),by:who(),appr:[],step:0,inv:null,veh:'',hist:[{d:iso(T0),w:who(),t:'PO created from '+src}],src};
+ const val=poVal(po);
+ if(val<=S.th1){po.st='Approved';po.hist.push({d:iso(T0),w:'System',t:'Within '+amt(S.th1)+' limit. Auto approved and sent to vendor'})}
+ else{po.st='Pending approval';po.appr=val<=S.th2?['procurement']:['procurement','director']}
+ S.pos.unshift(po);log(`Raised ${id} on ${VENDORS[v].n} for ${amt(val)}`);return po;
+}
+const apprName={procurement:'HOD Procurement',director:'Director'};
+const pendingFor=r=>S.pos.filter(o=>o.st==='Pending approval'&&o.appr[o.step]===r);
+function routeHtml(po){
+ if(!po.appr.length)return `<div class="steps"><span class="d">Auto approved</span></div>`;
+ return `<div class="steps">${po.appr.map((a,i)=>`<span class="${i<po.step||po.st!=='Pending approval'&&po.st!=='Rejected'?'d':i===po.step?'c':''}">${apprName[a]}</span>`).join('')}</div>`;
+}
+const tone=s=>({'Pending approval':'warn','Approved':'info','Acknowledged':'info','Dispatched':'cu','Part received':'cu','Received':'ok','Invoiced':'cu','Paid':'ok','Rejected':'bad','Open':'warn','Converted':'ok','Submitted':'warn','Certified':'info','Overdue':'bad','Due':'warn','Received ':'ok','Booked':'cu','Available':'ok','Hold':'warn','Lost':'bad','Matched':'ok'}[s]||'');
+const bdg=s=>`<span class="b ${tone(s)}">${esc(s)}</span>`;
+function match(po){
+ if(!po.inv)return null;const out=[];
+ po.items.forEach((it,i)=>{const iv=po.inv.items[i];if(iv.q>it.rc)out.push(`Qty billed ${num(iv.q)} vs received ${num(it.rc)}`);if(iv.r>it.r)out.push(`Rate ${inr(iv.r)} vs PO ${inr(it.r)}`)});
+ return out;
+}
+const itemsTxt=po=>po.items.map(i=>`${MATS[i.m].n}, ${num(i.q,2)} ${MATS[i.m].u}`).join('; ');
+
+/* ---------- UI primitives ---------- */
+const kpi=(l,v,s,hot)=>`<div class="card kpi${hot?' hot':''}"><small>${l}</small><b>${v}</b><span>${s||''}</span></div>`;
+const top=(t,s,r='')=>`<div class="top"><div><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div><div class="row">${r}</div></div>`;
+const projChips=(all)=>`<div class="chips">${all?`<button class="chip ${S.ui.proj==='all'?'on':''}" data-a="proj" data-v="all">All projects</button>`:''}${Object.values(S.P).map(p=>`<button class="chip ${S.ui.proj===p.id?'on':''}" data-a="proj" data-v="${p.id}">${p.n}</button>`).join('')}</div>`;
+const curP=()=>S.ui.proj==='all'?null:S.P[S.ui.proj];
+const stagesBar=p=>{const ci=STAGES.indexOf(p.stage);return `<div class="stages">${STAGES.map((s,i)=>`<div class="stg ${i<ci?'done':i===ci?'cur':''}"><i><u style="width:${i<ci?100:i===ci?p.prog:0}%"></u></i>${s}</div>`).join('')}</div>`};
+const tbl=(h,rows,cls='stack')=>`<div class="${cls==='stack'||cls==='plan'?'':'scroll'}"><table class="${cls}"><thead><tr>${h.map(x=>`<th class="${x.startsWith('#')?'n':''}">${x.replace('#','')}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}" class="mu">Nothing here right now.</td></tr>`}</tbody></table></div>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+let onSubmit=null;
+function modal(title,body,ok,fn){$('#md').innerHTML=`<div class="row sp"><h3>${title}</h3><button class="btn g sm" data-a="close">Close</button></div>${body}${ok?`<div class="row" style="justify-content:flex-end"><button class="btn g" data-a="close">Cancel</button><button class="btn" data-a="submit">${ok}</button></div>`:''}`;onSubmit=fn;$('#mw').classList.add('on');setTimeout(()=>$('#md').querySelector('input,select,button.btn')?.focus(),30)}
+const close=()=>{$('#mw').classList.remove('on');onSubmit=null};
+const val=id=>$('#'+id)?.value;
+
+/* ---------- views ---------- */
+const V={};
+V.dhome=()=>{
+ const P=Object.values(S.P);const ap=pendingFor('director');
+ const due=S.dem.filter(d=>d.st!=='Received');const booked=S.units.filter(u=>u.st==='Booked');
+ const alerts=sum(P,p=>plan(p.id,'cur').rows.filter(r=>r.urgent).length);
+ return top('Command centre','Three live projects. 400 people: 112 on payroll, 288 contract labour.')+
+ `<div class="grid k4">${kpi('Awaiting your approval',ap.length+' POs',amt(sum(ap,poVal))+' total',ap.length)}${kpi('Committed vs budget',Math.round(sum(P,p=>p.committed)/sum(P,p=>p.budget)*100)+'%',amt(sum(P,p=>p.committed))+' of '+amt(sum(P,p=>p.budget)))}${kpi('Customer dues open',amt(sum(due,d=>d.amt)),due.filter(d=>d.st==='Overdue').length+' overdue demands')}${kpi('Units booked, Skyline',booked.length+' of '+S.units.length,amt(sum(booked,u=>u.price))+' sales value')}${kpi('Material alerts',alerts,'Items to order within lead time',alerts)}</div>
+ <div class="grid two"><div class="card"><h3>Projects</h3>${tbl(['Project','Current stage','Stage progress','#Budget','#Spent'],P.map(p=>`<tr class="rowlink" data-a="goto" data-v="portfolio" data-p="${p.id}"><td><b>${p.n}</b><div class="mu sm">${p.type}</div></td><td>${p.stage}</td><td><div class="bar"><i style="width:${p.prog}%"></i></div><span class="sm mu">${p.prog}%</span></td><td class="n">${amt(p.budget)}</td><td class="n">${amt(p.spent)}</td></tr>`))}</div>
+ <div class="card"><h3>Needs you today ${ap.length?`<button class="btn sm" data-a="goto" data-v="approvals">Open approvals</button>`:''}</h3>${ap.map(o=>`<div class="ms"><span class="dot wip"></span><div><b>${o.id}</b> · ${VENDORS[o.v].n}<div class="sm mu">${S.P[o.p].n} · ${amt(poVal(o))}</div></div><button class="btn sm" data-a="approve" data-id="${o.id}">Approve</button></div>`).join('')||'<p class="mu">No approvals pending.</p>'}
+ <h3 style="margin-top:16px">Recent activity</h3><div class="feed">${S.log.slice(0,6).map(l=>`<div>${esc(l.t)}<small>${esc(l.w)} · ${fd(l.d)}</small></div>`).join('')}</div></div></div>`;
+};
+V.approvals=()=>{const r=S.ui.role;const list=pendingFor(r);
+ return top('Purchase order approvals',`Rule: up to ${amt(S.th1)} auto approves. Up to ${amt(S.th2)} needs HOD Procurement. Above that also needs Director.`)+
+ (list.map(o=>{const pl=S.P[o.p];return `<div class="card"><h3><span>${o.id} · ${VENDORS[o.v].n}</span><span>${amt(poVal(o))} <span class="mu sm">incl. GST</span></span></h3>
+  <div class="row sp sm mu"><span>${pl.n} · ${pl.stage} stage · raised by ${esc(o.by)} on ${fd(o.date)} · source: ${esc(o.src)}</span>${routeHtml(o)}</div>
+  ${tbl(['Material','#Qty','#Rate','#Amount','#Site stock'],o.items.map(i=>`<tr><td>${MATS[i.m].n}</td><td class="n">${num(i.q,2)} ${MATS[i.m].u}</td><td class="n">${inr(i.r)}</td><td class="n">${amt(i.q*i.r)}</td><td class="n">${num(S.stock[o.p]?.[i.m]||0,1)}</td></tr>`))}
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn red" data-a="reject" data-id="${o.id}">Reject</button><button class="btn" data-a="approve" data-id="${o.id}">Approve</button></div></div>`}).join('')||`<div class="card"><p class="mu">Nothing waiting for you. New POs above ${amt(r==='director'?S.th2:S.th1)} will show here.</p></div>`);
+};
+V.portfolio=()=>Object.values(S.P).map(p=>`<div class="card"><h3><span>${p.n} <span class="mu sm">${p.type}, ${p.city}</span></span>${bdg(p.stage+' '+p.prog+'%')}</h3>${stagesBar(p)}<div class="grid k4" style="margin-top:14px">${kpi('Budget',amt(p.budget))}${kpi('Committed',amt(p.committed),Math.round(p.committed/p.budget*100)+'% of budget')}${kpi('Spent',amt(p.spent))}${kpi('Open POs',S.pos.filter(o=>o.p===p.id&&OPEN.includes(o.st)).length,amt(sum(S.pos.filter(o=>o.p===p.id&&OPEN.includes(o.st)),poVal)))}</div>
+ <div style="margin-top:10px">${p.ms.map(m=>`<div class="ms"><span class="dot ${m.st}"></span><div>${esc(m.n)} ${m.dem?`<span class="b cu">Customer demand ${m.dem}%</span>`:''}</div><span class="sm mu">${m.st==='done'?'Done':'Target'} ${fd(m.d)}</span></div>`).join('')}</div></div>`).join('');
+V.portfolio.title=()=>top('Projects','Stage, cost and milestones across the portfolio.');
+V.cash=()=>{
+ const pay=S.pos.filter(o=>o.inv&&o.inv.st!=='Paid');const ra=S.ras.filter(r=>r.st==='Certified'||r.st==='Submitted');
+ const rec=S.dem.filter(d=>d.st!=='Received');const od=rec.filter(d=>d.st==='Overdue');
+ const P=sum(pay,o=>o.inv.items.reduce((s,x)=>s+x.q*x.r,0)*(1+GST))+sum(ra,r=>r.amt);const R=sum(rec,d=>d.amt);
+ const mx=Math.max(P,R);
+ return top('Cash position','What we owe and what customers owe us, from live POs, RA bills and demands.')+
+ `<div class="grid k4">${kpi('Receivable from customers',amt(R),od.length+' demands overdue, '+amt(sum(od,d=>d.amt)))}${kpi('Payable to vendors',amt(P-sum(ra,r=>r.amt)),pay.length+' invoices open')}${kpi('Payable to contractors',amt(sum(ra,r=>r.amt)),ra.length+' RA bills open')}${kpi('Net position',amt(R-P),R>=P?'Inflow ahead':'Outflow ahead',1)}</div>
+ <div class="card"><h3>Inflow vs outflow</h3><div class="grid" style="gap:10px">${[['Customer receivables',R,'ok'],['Vendor and contractor payables',P,'']].map(([l,v,c])=>`<div><div class="row sp sm"><span>${l}</span><b>${amt(v)}</b></div><div class="bar ${c}"><i style="width:${mx?v/mx*100:0}%"></i></div></div>`).join('')}</div></div>`;
+};
+V.cockpit=()=>{const p=curP()||S.P.P1;if(S.ui.proj==='all')S.ui.proj='P1';
+ const pr=plan(p.id,'cur');const lab=sum(Object.entries(S.labour[iso(T0)]||{}).filter(([c])=>CONTRACTORS[c].p===p.id),([,n])=>n);
+ return top('Project cockpit',p.type+', '+p.city,projChips())+
+ `<div class="card"><h3><span>Stage progress</span><span class="sm mu">Current stage: <b style="color:var(--cu2)">${p.stage} ${p.prog}%</b></span></h3>${stagesBar(p)}</div>
+ <div class="grid k4">${kpi('Material alerts',pr.rows.filter(r=>r.urgent).length,'Order within lead time',1)}${kpi('Open POs',S.pos.filter(o=>o.p===p.id&&OPEN.includes(o.st)).length,'Waiting approval, dispatch or receipt')}${kpi('Contract labour today',lab||'Not marked','From site attendance')}${kpi('RA bills to certify',S.ras.filter(r=>r.p===p.id&&r.st==='Submitted').length)}</div>
+ <div class="grid two"><div class="card"><h3>Milestones <span class="sm mu">Completing a linked milestone raises customer demands</span></h3>${p.ms.map(m=>`<div class="ms"><span class="dot ${m.st}"></span><div>${esc(m.n)} ${m.dem?`<span class="b cu">Triggers ${m.dem}% demand</span>`:''}<div class="sm mu">${m.st==='done'?'Completed':'Target'} ${fd(m.d)}</div></div>${m.st==='done'?bdg('Done'):`<button class="btn g sm" data-a="msdone" data-id="${m.id}">Mark complete</button>`}</div>`).join('')}</div>
+ <div class="card"><h3>Latest site reports</h3><div class="feed">${S.dprs.filter(d=>d.p===p.id).slice(0,4).map(d=>`<div><b>${esc(d.act)}</b> · ${d.prog}% · ${d.lab} labour<small>${esc(d.issues)} · ${esc(d.by)}, ${fd(d.d)}</small></div>`).join('')||'<p class="mu">No reports yet.</p>'}</div>
+ <button class="btn" style="margin-top:12px" data-a="goto" data-v="planner">Open material planner</button></div></div>`;
+};
+V.planner=()=>{if(S.ui.proj==='all')S.ui.proj='P1';const p=S.P[S.ui.proj];const ci=STAGES.indexOf(p.stage);const tab=S.ui.planTab;
+ const pr=plan(p.id,tab);const recRows=pr.rows.filter(r=>r.rec>0);
+ return top('Material planner','Suggests what to order for the stage on site now, with quick PO.',projChips())+
+ `<div class="card"><div class="row sp"><div class="chips"><button class="chip ${tab==='cur'?'on':''}" data-a="ptab" data-v="cur">Current stage: ${p.stage}</button>${STAGES[ci+1]&&S.norms[STAGES[ci+1]]?`<button class="chip ${tab==='next'?'on':''}" data-a="ptab" data-v="next">Look ahead: ${STAGES[ci+1]}</button>`:''}</div>
+ <span class="sm mu">${num(pr.area)} m² of ${pr.stg} work · ${pr.prog}% done · planning horizon ${pr.horizon}% of stage ${tab==='next'?'(long lead items for first slabs)':'in next 30 days'}</span></div>
+ ${recRows.some(r=>r.urgent)?`<div class="alert" style="margin-top:12px"><b>${recRows.filter(r=>r.urgent).length} items</b> must be ordered in the next 2 days to arrive before site runs out: ${recRows.filter(r=>r.urgent).map(r=>MATS[r.m].n).join(', ')}.</div>`:''}
+ <div style="margin-top:12px" class="pwrap">${tbl(['','Material','#Stage BOQ','#Need, horizon','#Site stock','#On order','#Suggested','#Order qty','Vendor','#Value','Order by'],pr.rows.map(r=>{const mt=MATS[r.m];return `<tr><td><input type="checkbox" class="pk" data-m="${r.m}" ${r.rec>0?'checked':''} aria-label="Select ${mt.n}"></td><td><b>${mt.n}</b><div class="sm mu">${mt.u} · lead ${mt.lead} days</div></td><td class="n">${num(r.boq,1)}</td><td class="n">${num(r.need,1)}</td><td class="n">${num(r.stk,1)}</td><td class="n">${num(r.op,1)}</td><td class="n"><b>${num(r.rec,2)}</b></td><td class="n"><input class="q" id="q-${r.m}" type="number" min="0" step="any" value="${r.rec}"></td><td class="sm">${VENDORS[r.v].n}<div class="mu">${inr(mt.r)} / ${mt.u}</div></td><td class="n">${amt(r.rec*mt.r)}</td><td>${r.rec>0?(r.urgent?bdg(r.orderBy===0?'Today':'In '+r.orderBy+' days').replace('b ','b bad '):`<span class="sm mu">In ${r.orderBy} days</span>`):bdg('Covered').replace('b ','b ok ')}</td></tr>`}),'plan')}</div>
+ <div class="row sp" style="margin-top:12px"><span class="sm mu">Suggested = stage BOQ × horizon share, minus site stock, minus open POs, rounded to vendor minimum. Norms per 1000 m² are set by Admin.</span><button class="btn" data-a="quickpo">Raise PO for selected</button></div></div>`;
+};
+V.pos=()=>{const f=S.ui.posf;const groups={Open:OPEN,'To invoice':['Received'],Invoiced:['Invoiced'],Closed:['Paid','Rejected'],All:null};
+ const list=S.pos.filter(o=>!groups[f]||groups[f].includes(o.st)).filter(o=>S.ui.proj==='all'||o.p===S.ui.proj);
+ return top('Purchase orders','Click a row for its full history.',projChips(true))+
+ `<div class="chips">${Object.keys(groups).map(g=>`<button class="chip ${f===g?'on':''}" data-a="posf" data-v="${g}">${g}</button>`).join('')}</div>
+ <div class="card">${tbl(['PO','Project','Vendor','Items','#Value','Status','Approval route'],list.map(o=>`<tr class="rowlink" data-a="podetail" data-id="${o.id}"><td><b>${o.id}</b><div class="sm mu">${fd(o.date)}</div></td><td>${S.P[o.p].n}</td><td>${VENDORS[o.v].n}</td><td class="sm">${itemsTxt(o)}</td><td class="n">${amt(poVal(o))}</td><td>${bdg(o.st)}</td><td>${routeHtml(o)}</td></tr>`))}</div>`;
+};
+V.rabills=()=>{const r=S.ui.role;
+ return top('Contractor RA bills','Contractor submits. HOD Projects certifies work done. Accounts pays.')+
+ `<div class="card">${tbl(['Bill','Contractor','Project','#Work done','#Amount','Submitted','Status',''],S.ras.map(b=>`<tr><td><b>${b.id}</b><div class="sm mu">${b.wo}</div></td><td>${CONTRACTORS[b.c].n}</td><td>${S.P[b.p].n}</td><td class="n">${b.pct}%</td><td class="n">${amt(b.amt)}</td><td>${fd(b.d)}</td><td>${bdg(b.st)}</td><td>${r==='projects'&&b.st==='Submitted'?`<button class="btn sm" data-a="racert" data-id="${b.id}">Certify</button>`:r==='accounts'&&b.st==='Certified'?`<button class="btn sm" data-a="rapay" data-id="${b.id}">Release payment</button>`:''}</td></tr>`))}</div>`;
+};
+V.dprs=()=>top('Site reports','Daily progress reports from every site.')+`<div class="card">${tbl(['Date','Project','Activity','#Progress','#Labour','Issues','By'],S.dprs.map(d=>`<tr><td>${fd(d.d)}</td><td>${S.P[d.p].n}</td><td>${esc(d.act)}</td><td class="n">${d.prog}%</td><td class="n">${d.lab}</td><td class="sm">${esc(d.issues)}</td><td class="sm">${esc(d.by)}</td></tr>`))}</div>`;
+V.dpr=()=>{const p=S.P.P1;
+ return top('Daily progress report',`${p.n} · ${p.stage} stage, ${p.prog}% done · ${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}`)+
+ `<div class="card"><h3>Today’s report</h3><div class="form">
+ <label class="fl">Activity<select class="f" id="d-act"><option>Podium L2 deck, shuttering and rebar</option><option>Podium L2 deck, concrete pour</option><option>Podium waterproofing</option><option>Tower A core walls</option></select></label>
+ <label class="fl">Stage progress, %<input class="f" id="d-prog" type="number" min="0" max="100" value="${p.prog+2}"></label>
+ <label class="fl">Contract labour on site<input class="f" id="d-lab" type="number" min="0" value="${sum(Object.entries(S.labour[iso(T0)]||{}).filter(([c])=>CONTRACTORS[c].p==='P1'),([,n])=>n)||110}"></label>
+ <label class="fl">Issues or hold ups<input class="f" id="d-iss" placeholder="For example: pump breakdown 2 hours"></label></div>
+ <div class="row sp" style="margin-top:12px"><span class="sm mu">Progress updates the material planner for HOD Projects at once.</span><button class="btn" data-a="dprsave">Submit report</button></div></div>
+ <div class="card"><h3>My recent reports</h3>${tbl(['Date','Activity','#Progress','Issues'],S.dprs.filter(d=>d.p==='P1').map(d=>`<tr><td>${fd(d.d)}</td><td>${esc(d.act)}</td><td class="n">${d.prog}%</td><td class="sm">${esc(d.issues)}</td></tr>`))}</div>`;
+};
+V.indents=()=>{const r=S.ui.role;const mats=Object.keys(S.norms[S.P.P1.stage]||{});
+ return top(r==='site'?'Material indents':'Indents from sites',r==='site'?'Ask for material. Procurement turns it into a PO.':'Convert site indents into purchase orders.')+
+ (r==='site'?`<div class="card"><h3>New indent, Skyline Heights</h3><div class="form"><label class="fl">Material<select class="f" id="i-m">${mats.map(m=>`<option value="${m}">${MATS[m].n} (${MATS[m].u})</option>`).join('')}</select></label><label class="fl">Quantity<input class="f" id="i-q" type="number" min="0" value="1000"></label><label class="fl">Needed by<input class="f" id="i-d" type="date" value="${dIn(5)}"></label><label class="fl">Where or why<input class="f" id="i-n" placeholder="Grid, floor or activity"></label></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="indsave">Raise indent</button></div></div>`:'')+
+ `<div class="card">${tbl(['Indent','Project','Material','#Qty','Needed by','Note','Status',''],S.indents.filter(i=>r!=='site'||i.p==='P1').map(i=>`<tr><td><b>${i.id}</b><div class="sm mu">${esc(i.by)}</div></td><td>${S.P[i.p].n}</td><td>${MATS[i.m].n}</td><td class="n">${num(i.q)} ${MATS[i.m].u}</td><td>${fd(i.need)}</td><td class="sm">${esc(i.note)}</td><td>${bdg(i.st)}</td><td>${r==='procurement'&&i.st==='Open'?`<button class="btn sm" data-a="ind2po" data-id="${i.id}">Create PO</button>`:''}</td></tr>`))}</div>`;
+};
+V.grn=()=>{const r=S.ui.role;const list=S.pos.filter(o=>['Approved','Acknowledged','Dispatched','Part received'].includes(o.st)&&(r!=='site'||o.p==='P1'));
+ return top('Receive material','Record what reached site against the PO. Stock updates at once.')+
+ `<div class="card">${tbl(['PO','Project','Vendor','Items, ordered and received','Expected','Vehicle','Status',''],list.map(o=>`<tr><td><b>${o.id}</b></td><td>${S.P[o.p].n}</td><td>${VENDORS[o.v].n}</td><td class="sm">${o.items.map(i=>`${MATS[i.m].n}: ${num(i.rc,2)} of ${num(i.q,2)} ${MATS[i.m].u}`).join('<br>')}</td><td>${fd(o.del)}</td><td class="sm">${esc(o.veh)||'·'}</td><td>${bdg(o.st)}</td><td>${['Dispatched','Part received','Acknowledged'].includes(o.st)?`<button class="btn sm" data-a="grn" data-id="${o.id}">Receive</button>`:'<span class="sm mu">Waiting vendor</span>'}</td></tr>`))}</div>`;
+};
+V.labour=()=>{const cs=Object.entries(CONTRACTORS).filter(([,c])=>c.p==='P1');const L=S.labour[iso(T0)]||{};
+ return top('Labour today','Skyline Heights. Headcount by contractor, marked at gate.')+`<div class="card">${tbl(['Contractor','Scope','#Workers today'],cs.map(([id,c])=>`<tr><td><b>${c.n}</b></td><td>${c.scope}</td><td class="n"><input class="q" type="number" min="0" id="lab-${id}" value="${L[id]??0}"></td></tr>`))}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="labsave">Save attendance</button></div></div>`;
+};
+V.prq=()=>{const list=pendingFor('procurement');const open=S.indents.filter(i=>i.st==='Open');const mo=S.pos.filter(o=>o.date>=dIn(-30));
+ return top('Approval queue','POs and indents that need procurement action.')+
+ `<div class="grid k4">${kpi('POs to approve',list.length,amt(sum(list,poVal)),list.length)}${kpi('Open indents',open.length,'From site engineers',open.length)}${kpi('PO value, last 30 days',amt(sum(mo,poVal)),mo.length+' POs')}${kpi('Vendor on time delivery',Math.round(sum(Object.values(VENDORS),v=>v.otd)/7)+'%','Across 7 active vendors')}</div>`+V.approvals().replace(/<div class="top">[\s\S]*?<\/div><div class="row"><\/div><\/div>/,'');
+};
+V.vendors=()=>top('Vendors and rate contracts','Approved vendors, rates in force and delivery record. Vendors log in to the vendor portal.')+`<div class="card">${tbl(['Vendor','Supplies','Rate contract','#On time','#Rating','#Open POs'],Object.entries(VENDORS).map(([id,v])=>`<tr><td><b>${v.n}</b><div class="sm mu">Portal login active</div></td><td>${v.cat}</td><td class="sm">${v.mats.map(m=>`${MATS[m].n}: ${inr(MATS[m].r)}/${MATS[m].u}`).join('<br>')}</td><td class="n">${v.otd}%</td><td class="n">${v.rating}</td><td class="n">${S.pos.filter(o=>o.v===id&&OPEN.includes(o.st)).length}</td></tr>`))}</div>`;
+V.stock=()=>{if(S.ui.proj==='all')S.ui.proj='P1';const p=S.P[S.ui.proj];const pr=plan(p.id,'cur');const need=Object.fromEntries(pr.rows.map(r=>[r.m,r.need]));
+ const st=S.stock[p.id]||{};const ms=[...new Set([...Object.keys(st),...Object.keys(need)])];
+ return top('Site stock','Live from receipts and issues.',projChips())+`<div class="card">${tbl(['Material','#In stock','#Value','#Need, next 30 days','#Days of cover','Status'],ms.map(m=>{const s=st[m]||0;const n=need[m]||0;const cov=n?s/(n/30):null;const low=cov!==null&&cov<MATS[m].lead+3;return `<tr><td><b>${MATS[m].n}</b><div class="sm mu">${MATS[m].u}</div></td><td class="n">${num(s,2)}</td><td class="n">${amt(s*MATS[m].r)}</td><td class="n">${n?num(n,1):'·'}</td><td class="n">${cov===null?'·':num(cov,1)}</td><td>${cov===null?bdg('Not in stage'):low?'<span class="b bad">Low</span>':'<span class="b ok">OK</span>'}</td></tr>`}))}</div>`;
+};
+V.issue=()=>{if(S.ui.proj==='all')S.ui.proj='P1';const p=S.P[S.ui.proj];const st=S.stock[p.id]||{};
+ return top('Issue material','Issue stock to a contractor against work.',projChips())+`<div class="card"><div class="form"><label class="fl">Material<select class="f" id="is-m">${Object.keys(st).filter(m=>st[m]>0).map(m=>`<option value="${m}">${MATS[m].n} · ${num(st[m],2)} ${MATS[m].u} in stock</option>`).join('')}</select></label><label class="fl">Quantity<input class="f" id="is-q" type="number" min="0" value="10"></label><label class="fl">Issued to<select class="f" id="is-c">${Object.entries(CONTRACTORS).filter(([,c])=>c.p===p.id).map(([id,c])=>`<option value="${id}">${c.n}</option>`).join('')||'<option>Own team</option>'}</select></label></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="issue">Issue</button></div></div>
+ <div class="card"><h3>Recent issues</h3>${tbl(['Date','Material','#Qty','To'],S.issues.filter(i=>i.p===p.id).map(i=>`<tr><td>${fd(i.d)}</td><td>${MATS[i.m].n}</td><td class="n">${num(i.q,2)} ${MATS[i.m].u}</td><td>${esc(i.to)}</td></tr>`))}</div>`;
+};
+V.invoices=()=>{const list=S.pos.filter(o=>o.inv);
+ return top('Vendor invoices','Three way match: PO rate, received quantity and invoice. Pay only on a clean match.')+`<div class="grid k4">${kpi('To pay',amt(sum(list.filter(o=>o.inv.st!=='Paid'),o=>poVal({items:o.inv.items}))),list.filter(o=>o.inv.st!=='Paid').length+' invoices')}${kpi('Clean match',list.filter(o=>o.inv.st!=='Paid'&&!match(o).length).length)}${kpi('With variance',list.filter(o=>o.inv.st!=='Paid'&&match(o).length).length,'On hold till vendor fixes',1)}</div>
+ <div class="card">${tbl(['Invoice','Vendor','PO','#Invoice value','Match','Status',''],list.map(o=>{const m=match(o);return `<tr><td><b>${esc(o.inv.no)}</b><div class="sm mu">${fd(o.inv.d)}</div></td><td>${VENDORS[o.v].n}</td><td>${o.id}<div class="sm mu">${S.P[o.p].n}</div></td><td class="n">${amt(poVal({items:o.inv.items}))}</td><td>${m.length?`<span class="b bad">Variance</span><div class="sm mu">${m.join('<br>')}</div>`:'<span class="b ok">PO, GRN and invoice match</span>'}</td><td>${bdg(o.inv.st==='Paid'?'Paid':o.inv.st==='Hold'?'Hold':'Submitted')}</td><td>${o.inv.st==='Paid'?'':m.length?(o.inv.st==='Hold'?'<span class="sm mu">Vendor told</span>':`<button class="btn red sm" data-a="hold" data-id="${o.id}">Hold and tell vendor</button>`):`<button class="btn sm" data-a="pay" data-id="${o.id}">Pay</button>`}</td></tr>`}))}</div>`;
+};
+V.collections=()=>{const f=S.ui.demf;const r=S.ui.role;const list=S.dem.filter(d=>f==='All'||(f==='Open'?d.st!=='Received':d.st===f));
+ const shown=list.slice(0,60);
+ return top(r==='sales'?'Demands and receipts':'Customer collections','Construction linked plan. A completed milestone raises demands for every booked unit.')+
+ `<div class="grid k4">${kpi('Open demands',S.dem.filter(d=>d.st!=='Received').length,amt(sum(S.dem.filter(d=>d.st!=='Received'),d=>d.amt)))}${kpi('Overdue',S.dem.filter(d=>d.st==='Overdue').length,amt(sum(S.dem.filter(d=>d.st==='Overdue'),d=>d.amt)),1)}${kpi('Received to date',amt(sum(S.dem.filter(d=>d.st==='Received'),d=>d.amt)),'Milestone demands only')}</div>
+ <div class="chips">${['Open','Due','Overdue','Received','All'].map(g=>`<button class="chip ${f===g?'on':''}" data-a="demf" data-v="${g}">${g}</button>`).join('')}</div>
+ <div class="card">${tbl(['Unit','Customer','Milestone','#Amount','Due','Status',''],shown.map(d=>`<tr><td><b>${d.unit}</b></td><td>${esc(d.cust)}</td><td class="sm">${esc(d.ms)} · ${d.pct}%</td><td class="n">${amt(d.amt)}</td><td>${fd(d.due)}</td><td>${bdg(d.st)}</td><td>${d.st==='Received'?'':r==='accounts'?`<button class="btn sm" data-a="demrec" data-id="${d.id}">Record receipt</button>`:`<button class="btn g sm" data-a="demrem" data-id="${d.id}">Queue reminder</button>`}</td></tr>`))}${list.length>60?`<p class="sm mu">Showing 60 of ${list.length}.</p>`:''}</div>`;
+};
+V.leads=()=>{const cols=['New','Contacted','Site visit','Negotiation','Booked','Lost'];
+ return top('Lead pipeline',S.leads.length+' leads. Move a lead forward as the conversation moves.','<button class="btn" data-a="newlead">Add lead</button>')+
+ `<div class="kb">${cols.map((c,ci)=>{const ls=S.leads.filter(l=>l.st===c);return `<div class="col"><h4><span>${c}</span><span>${ls.length}</span></h4>${ls.map(l=>`<div class="lc"><b>${esc(l.n)}</b><span class="mu">${esc(l.need)} · ${S.P[l.p].n}</span><span class="mu">${esc(l.src)} · ${esc(l.owner)}</span>${ci<4?`<div class="row"><span class="sm mu">Next: ${fd(l.next)}</span><button class="btn g sm" data-a="leadmv" data-id="${l.id}" style="margin-left:auto">Move to ${cols[ci+1]}</button></div>`:''}</div>`).join('')}</div>`}).join('')}</div>`;
+};
+V.units=()=>{const t=S.ui.tower;const us=S.units.filter(u=>u.t===t);const c=s=>S.units.filter(u=>u.st===s).length;
+ return top('Unit inventory','Skyline Heights. Click a unit for customer and payment plan.',`<div class="chips">${['A','B'].map(x=>`<button class="chip ${t===x?'on':''}" data-a="tower" data-v="${x}">Tower ${x}</button>`).join('')}</div>`)+
+ `<div class="grid k4">${kpi('Available',c('Available'))}${kpi('Booked',c('Booked'),amt(sum(S.units.filter(u=>u.st==='Booked'),u=>u.price)))}${kpi('On hold',c('Hold'),'Held for 48 hours by sales')}</div>
+ <div class="card"><div class="row sm" style="margin-bottom:10px"><span class="b ok">Available</span><span class="b cu">Booked</span><span class="b warn">Hold</span></div><div class="ug">${Array.from({length:22},(_,i)=>22-i).map(f=>`<div class="fl">F${f}</div>${[1,2,3,4].map(u=>{const x=us.find(z=>z.f===f&&z.u===u);return `<button class="u-${x.st[0].toLowerCase()}" data-a="unit" data-id="${x.id}" title="${x.id} ${x.type} ${x.st}">${x.id.slice(2)}</button>`}).join('')}`).join('')}</div></div>`;
+};
+V.people=()=>{const dep=[['Projects and site',51],['Accounts and finance',14],['Procurement and stores',12],['Sales and CRM',16],['HR and admin',10],['HODs and management',9]];
+ return top('Headcount','400 people: 112 on payroll and 288 contract workers.')+`<div class="grid k4">${kpi('Total',400)}${kpi('On payroll',112,'Admin, back office, HODs, site staff')}${kpi('Contract workforce',sum(Object.values(S.labour[iso(T0)]||{}),x=>x),'Across 6 contractors')}${kpi('Open positions',4,'2 site engineers, 1 QS, 1 CRM')}</div>
+ <div class="grid two"><div class="card"><h3>Sample staff records</h3>${tbl(['Role','Department','Location'],S.emps.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`))}</div>
+ <div class="card"><h3>Payroll by department</h3>${dep.map(([d,n])=>`<div style="margin-bottom:10px"><div class="row sp sm"><span>${d}</span><b>${n}</b></div><div class="bar"><i style="width:${n/51*100}%"></i></div></div>`).join('')}</div></div>`;
+};
+V.attendance=()=>{const rows=[['Head office',46,42],['Skyline Heights',28,27],['Riverside Commerce Park',19,17],['Green Meadows Villas',11,11],['Sales lounge',8,7]];
+ return top('Attendance today','Payroll staff by location, and contract labour from site gates.')+`<div class="grid two"><div class="card"><h3>Payroll staff</h3>${tbl(['Location','#On roll','#Present','#Rate'],rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${Math.round(r[2]/r[1]*100)}%</td></tr>`))}</div>
+ <div class="card"><h3>Contract labour</h3>${tbl(['Contractor','Site','#Today'],Object.entries(CONTRACTORS).map(([id,c])=>`<tr><td>${c.n}</td><td>${S.P[c.p].n}</td><td class="n">${(S.labour[iso(T0)]||{})[id]??'·'}</td></tr>`))}</div></div>`;
+};
+V.workforce=()=>top('Contractor workforce','Contracts, value and labour deployed.')+`<div class="card">${tbl(['Contractor','Scope','Project','#Work order','#Billed','#Labour today'],S.wos.map(w=>`<tr><td><b>${CONTRACTORS[w.c].n}</b><div class="sm mu">${w.id}</div></td><td>${w.scope}</td><td>${S.P[w.p].n}</td><td class="n">${amt(w.val)}</td><td class="n">${amt(w.billed)}</td><td class="n">${(S.labour[iso(T0)]||{})[w.c]??'·'}</td></tr>`))}</div>`;
+V.access=()=>{const mods=[['Command centre and approvals','director'],['Project cockpit and milestones','director projects'],['Material planner and quick PO','projects procurement'],['Purchase orders','director projects procurement stores accounts'],['Indents','site procurement'],['Receive material, stock','site stores'],['Vendor invoices, payments','accounts'],['RA bills','projects accounts contractor'],['Leads and unit inventory','director sales'],['Customer collections','director accounts sales'],['Headcount and attendance','hr'],['Rules, norms, users','admin'],['Own POs and invoices','vendor'],['Own work orders and RA bills','contractor']];
+ const rs=Object.keys(ROLES);
+ return top('Roles and access','Who sees what. Each login sees only its own modules and, for site roles, its own project.')+`<div class="card scroll"><table><thead><tr><th>Module</th>${rs.map(r=>`<th>${ROLES[r].t}</th>`).join('')}</tr></thead><tbody>${mods.map(([m,a])=>`<tr><td>${m}</td>${rs.map(r=>`<td style="text-align:center">${a.split(' ').includes(r)?'<span style="color:var(--ok)">✓</span>':'<span class="mu">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+};
+V.rules=()=>top('Approval rules','PO value decides the route. Changes apply to new POs at once.')+`<div class="card"><div class="form"><label class="fl">Auto approve up to, ₹<input class="f" id="th1" type="number" value="${S.th1}"></label><label class="fl">HOD Procurement up to, ₹<input class="f" id="th2" type="number" value="${S.th2}"></label></div>
+ <div style="margin-top:14px" class="grid">${[['Up to '+amt(S.th1),'Auto approved. Sent to vendor at once.'],[amt(S.th1)+' to '+amt(S.th2),'HOD Procurement approves.'],['Above '+amt(S.th2),'HOD Procurement, then Director.']].map(([a,b])=>`<div class="ms"><span class="dot wip"></span><div><b>${a}</b><div class="sm mu">${b}</div></div><span></span></div>`).join('')}</div>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="rulesave">Save rules</button></div></div>`;
+V.norms=()=>{const s=S.ui.nstage||'Podium';const n=S.norms[s]||{};
+ return top('Material norms','Quantity per 1000 m² of work in each stage. The planner uses these to suggest orders.',`<div class="chips">${Object.keys(S.norms).map(x=>`<button class="chip ${x===s?'on':''}" data-a="nstage" data-v="${x}">${x}</button>`).join('')}</div>`)+
+ `<div class="card">${tbl(['Material','Unit','#Per 1000 m²'],Object.entries(n).map(([m,v])=>`<tr><td>${MATS[m].n}</td><td>${MATS[m].u}</td><td class="n"><input class="q" id="nm-${m}" type="number" step="any" value="${v}"></td></tr>`))}<div class="row sp" style="margin-top:12px"><span class="sm mu">Start from company history, then tune per project after each stage closes.</span><button class="btn" data-a="normsave">Save norms</button></div></div>`;
+};
+V.audit=()=>top('Activity log','Every action, by who and when.')+`<div class="card feed">${S.log.map(l=>`<div>${esc(l.t)}<small>${esc(l.w)} · ${fd(l.d)}</small></div>`).join('')}</div>`;
+V.vpos=()=>{const v=S.ui.vendor;const list=S.pos.filter(o=>o.v===v&&o.st!=='Pending approval'&&o.st!=='Rejected');
+ return top('My purchase orders',VENDORS[v].n+'. Only approved POs reach you.')+`<div class="card">${tbl(['PO','Site','Items','#Value','Deliver by','Status',''],list.map(o=>`<tr><td><b>${o.id}</b><div class="sm mu">${fd(o.date)}</div></td><td>${S.P[o.p].n}<div class="sm mu">${S.P[o.p].city}</div></td><td class="sm">${itemsTxt(o)}</td><td class="n">${amt(poVal(o))}</td><td>${fd(o.del)}</td><td>${bdg(o.st)}</td><td>${o.st==='Approved'?`<button class="btn sm" data-a="ack" data-id="${o.id}">Acknowledge</button>`:o.st==='Acknowledged'?`<button class="btn sm" data-a="disp" data-id="${o.id}">Mark dispatched</button>`:(o.st==='Received'||o.st==='Part received')&&!o.inv?`<button class="btn sm" data-a="vinvnew" data-id="${o.id}">Submit invoice</button>`:''}</td></tr>`))}</div>`;
+};
+V.vinv=()=>{const v=S.ui.vendor;const list=S.pos.filter(o=>o.v===v&&o.inv);
+ return top('Invoices and payments','Track each invoice from submission to payment.')+`<div class="card">${tbl(['Invoice','PO','#Amount','Submitted','Status','Note'],list.map(o=>{const m=match(o);return `<tr><td><b>${esc(o.inv.no)}</b></td><td>${o.id}</td><td class="n">${amt(poVal({items:o.inv.items}))}</td><td>${fd(o.inv.d)}</td><td>${bdg(o.inv.st==='Paid'?'Paid':o.inv.st==='Hold'?'Hold':'Submitted')}</td><td class="sm mu">${o.inv.st==='Hold'?'Please fix: '+m.join('; '):o.inv.st==='Paid'?'Paid '+fd(o.inv.pd||o.inv.d):'In accounts review'}</td></tr>`}))}</div>`;
+};
+V.cwo=()=>{const c=S.ui.con;return top('Work orders',CONTRACTORS[c].n)+`<div class="card">${tbl(['Work order','Project','Scope','#Value','#Billed','Progress'],S.wos.filter(w=>w.c===c).map(w=>`<tr><td><b>${w.id}</b></td><td>${S.P[w.p].n}</td><td>${w.scope}</td><td class="n">${amt(w.val)}</td><td class="n">${amt(w.billed)}</td><td><div class="bar"><i style="width:${w.billed/w.val*100}%"></i></div><span class="sm mu">${Math.round(w.billed/w.val*100)}% billed</span></td></tr>`))}</div>`};
+V.cra=()=>{const c=S.ui.con;const w=S.wos.find(x=>x.c===c);
+ return top('RA bills','Submit running bills against your work order.')+`<div class="card"><h3>New RA bill on ${w.id}</h3><div class="form"><label class="fl">Work done this bill, % of work order<input class="f" id="ra-p" type="number" min="0" max="100" step="0.1" value="3"></label><label class="fl">Amount, ₹<input class="f" id="ra-a" type="number" min="0" value="${Math.round(w.val*0.03)}"></label><label class="fl">Measurement sheet<input class="f" id="ra-f" type="file"></label></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="rasub">Submit RA bill</button></div></div>
+ <div class="card">${tbl(['Bill','#Amount','Submitted','Status'],S.ras.filter(r=>r.c===c).map(r=>`<tr><td><b>${r.id}</b></td><td class="n">${amt(r.amt)}</td><td>${fd(r.d)}</td><td>${bdg(r.st)}</td></tr>`))}</div>`;
+};
+V.clab=()=>{const c=S.ui.con;const L=S.labour[iso(T0)]||{};
+ return top('Labour deployment','Workers you have on site today, as marked at the gate.')+`<div class="grid k4">${kpi('Today',L[c]??'Not marked',S.P[CONTRACTORS[c].p].n)}${kpi('Safety induction done','100%','Required before gate entry')}</div>`;
+};
+
+/* ---------- render ---------- */
+const navCount=v=>{const r=S.ui.role;
+ if(v==='approvals')return pendingFor(r).length;if(v==='prq')return pendingFor('procurement').length+S.indents.filter(i=>i.st==='Open').length;
+ if(v==='indents'&&r==='procurement')return S.indents.filter(i=>i.st==='Open').length;
+ if(v==='grn')return S.pos.filter(o=>['Dispatched','Part received'].includes(o.st)&&(r!=='site'||o.p==='P1')).length;
+ if(v==='rabills')return S.ras.filter(b=>r==='projects'?b.st==='Submitted':b.st==='Certified').length;
+ if(v==='invoices')return S.pos.filter(o=>o.inv&&o.inv.st==='Submitted').length;
+ if(v==='vpos')return S.pos.filter(o=>o.v===S.ui.vendor&&(o.st==='Approved'||o.st==='Acknowledged'||((o.st==='Received'||o.st==='Part received')&&!o.inv))).length;
+ if(v==='planner')return S.ui.role==='projects'?sum(Object.keys(S.P),p=>plan(p,'cur').rows.filter(x=>x.urgent).length):0;
+ return 0};
+function render(){
+ const r=S.ui.role;
+ if(!r){$('#login').style.display='';$('#app').classList.remove('on');renderLogin();return}
+ $('#login').style.display='none';$('#app').classList.add('on');
+ const R=ROLES[r];if(!R.nav.find(n=>n[0]===S.ui.view))S.ui.view=R.nav[0][0];
+ $('#who').innerHTML=`<b>${who()}</b><small>${r==='vendor'||r==='contractor'?R.t:R.who}</small>`;
+ $('#nav').innerHTML=R.nav.map(([id,l])=>{const c=navCount(id);return `<button class="${S.ui.view===id?'on':''}" data-a="nav" data-v="${id}">${l}${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('');
+ const f=V[S.ui.view];$('#main').innerHTML=(f.title?f.title():'')+f();
+ const on=$('#nav button.on'),nv=$('#nav');if(on&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=on.offsetLeft-nv.clientWidth/2+on.offsetWidth/2;
+ save();
+}
+function renderLogin(){
+ const g={};for(const[k,v]of Object.entries(ROLES))(g[v.grp]=g[v.grp]||[]).push([k,v]);
+ $('#roleGrid').innerHTML=`<div><h2 style="font-size:24px">Choose a profile</h2><p class="mu" style="margin:4px 0 0">11 profiles. 9 internal, 2 external logins.</p></div>`+Object.entries(g).map(([n,rs])=>`<div class="grp"><h3>${n}</h3><div class="cards">${rs.map(([k,v])=>`<div class="rc" role="button" tabindex="0" data-a="login" data-v="${k}"><b>${v.t}</b><small>${v.sees}</small>${k==='vendor'?`<select id="vsel" data-stop aria-label="Vendor">${Object.entries(VENDORS).map(([id,x])=>`<option value="${id}" ${S.ui.vendor===id?'selected':''}>${x.n}</option>`).join('')}</select>`:k==='contractor'?`<select id="csel" data-stop aria-label="Contractor">${Object.entries(CONTRACTORS).map(([id,x])=>`<option value="${id}" ${S.ui.con===id?'selected':''}>${x.n}</option>`).join('')}</select>`:''}</div>`).join('')}</div></div>`).join('');
+ const steps=[['projects','planner','HOD Projects raises PO from podium plan','Material planner suggests quantities'],['procurement','prq','HOD Procurement approves','Value decides the route'],['director','approvals','Director approves high value POs','Above '+amt(S.th2)],['vendor','vpos','Vendor acknowledges and dispatches','Vendor portal'],['site','grn','Site engineer receives material','Stock updates'],['vendor','vpos','Vendor submits invoice','After receipt'],['accounts','invoices','Accounts matches and pays','Three way match']];
+ $('#flow').innerHTML=steps.map((s,i)=>`<button data-a="jump" data-v="${s[0]}" data-w="${s[1]}"><b>${i+1}</b><span>${s[2]}<small>${s[3]}</small></span></button>`).join('');
+}
+
+/* ---------- actions ---------- */
+const findPO=id=>S.pos.find(o=>o.id===id);
+const A={
+ login:d=>{S.ui.role=d.v;if(d.v==='vendor')S.ui.vendor=$('#vsel').value;if(d.v==='contractor')S.ui.con=$('#csel').value;S.ui.view=null;if(d.v==='site')S.ui.proj='P1';render();scrollTo(0,0)},
+ jump:d=>{S.ui.role=d.v;S.ui.view=d.w;if(d.v==='vendor'){const o=S.pos.find(x=>['Approved','Acknowledged'].includes(x.st)||((x.st==='Received'||x.st==='Part received')&&!x.inv));if(o)S.ui.vendor=o.v}render();scrollTo(0,0)},
+ nav:d=>{S.ui.view=d.v;render();scrollTo(0,0)},
+ goto:d=>{if(d.p)S.ui.proj=d.p;S.ui.view=ROLES[S.ui.role].nav.find(n=>n[0]===d.v)?d.v:S.ui.view;render()},
+ proj:d=>{S.ui.proj=d.v;render()},ptab:d=>{S.ui.planTab=d.v;render()},posf:d=>{S.ui.posf=d.v;render()},demf:d=>{S.ui.demf=d.v;render()},tower:d=>{S.ui.tower=d.v;render()},nstage:d=>{S.ui.nstage=d.v;render()},
+ close:()=>close(),submit:()=>{if(onSubmit&&onSubmit()!==false)close();render()},
+ approve:d=>{const o=findPO(d.id);o.hist.push({d:iso(T0),w:who(),t:'Approved, level '+(o.step+1)});o.step++;if(o.step>=o.appr.length){o.st='Approved';o.hist.push({d:iso(T0),w:'System',t:'Sent to vendor portal'})}log(`Approved ${o.id}`);toast(o.st==='Approved'?`${o.id} approved and sent to ${VENDORS[o.v].n}`:`${o.id} moved to ${apprName[o.appr[o.step]]}`);render()},
+ reject:d=>modal('Reject '+d.id,`<label class="fl">Reason<input class="f" id="rj" value="Rate above contract, please renegotiate"></label>`,'Reject',()=>{const o=findPO(d.id);o.st='Rejected';o.hist.push({d:iso(T0),w:who(),t:'Rejected: '+val('rj')});log(`Rejected ${o.id}`);toast(o.id+' rejected')}),
+ podetail:d=>{const o=findPO(d.id);modal(o.id+' · '+VENDORS[o.v].n,`<div class="row sp">${bdg(o.st)}${routeHtml(o)}</div><p class="mu sm" style="margin:0">${S.P[o.p].n} · ${amt(poVal(o))} incl. GST · deliver by ${fd(o.del)} · source: ${esc(o.src)}</p>${tbl(['Material','#Ordered','#Received','#Rate'],o.items.map(i=>`<tr><td>${MATS[i.m].n}</td><td class="n">${num(i.q,2)} ${MATS[i.m].u}</td><td class="n">${num(i.rc,2)}</td><td class="n">${inr(i.r)}</td></tr>`))}<div class="feed"><h3 style="font-size:15px">History</h3>${o.hist.map(h=>`<div>${esc(h.t)}<small>${esc(h.w)} · ${fd(h.d)}</small></div>`).join('')}</div>`)},
+ quickpo:()=>{const p=S.ui.proj;const sel=[...document.querySelectorAll('.pk:checked')].map(c=>c.dataset.m).map(m=>({m,q:+val('q-'+m)||0})).filter(x=>x.q>0);
+  if(!sel.length){toast('Select at least one item with quantity');return}
+  const by={};sel.forEach(x=>{const v=vendorFor(x.m);(by[v]=by[v]||[]).push(x)});
+  const prev=Object.entries(by).map(([v,its])=>{const value=sum(its,i=>i.q*MATS[i.m].r)*(1+GST);const route=value<=S.th1?'Auto approved':value<=S.th2?'HOD Procurement':'HOD Procurement, then Director';return `<tr><td><b>${VENDORS[v].n}</b></td><td class="sm">${its.map(i=>`${MATS[i.m].n}: ${num(i.q,2)} ${MATS[i.m].u}`).join('<br>')}</td><td class="n">${amt(value)}</td><td>${route}</td></tr>`});
+  modal('Raise '+Object.keys(by).length+' purchase orders',`<p class="mu" style="margin:0">One PO per vendor at rate contract prices, ${S.P[p].n}. Delivery date is set from each item’s lead time.</p>${tbl(['Vendor','Items','#Value incl. GST','Approval route'],prev)}`,'Raise POs',()=>{const made=Object.entries(by).map(([v,its])=>createPO(p,v,its,S.P[p].stage+' plan'));toast(made.length+' POs raised. '+made.filter(o=>o.st==='Pending approval').length+' sent for approval')})},
+ ind2po:d=>{const i=S.indents.find(x=>x.id===d.id);const vs=Object.entries(VENDORS).filter(([,v])=>v.mats.includes(i.m));
+  modal('Create PO from '+i.id,`<div class="form"><label class="fl">Vendor<select class="f" id="pv">${vs.map(([id,v])=>`<option value="${id}">${v.n}</option>`).join('')}</select></label><label class="fl">Quantity, ${MATS[i.m].u}<input class="f" id="pq" type="number" value="${i.q}"></label><label class="fl">Rate, ₹ per ${MATS[i.m].u}<input class="f" id="pr" type="number" value="${MATS[i.m].r}"></label></div><p class="sm mu" style="margin:0">${MATS[i.m].n} for ${S.P[i.p].n}, needed by ${fd(i.need)}.</p>`,'Create PO',()=>{const o=createPO(i.p,val('pv'),[{m:i.m,q:+val('pq'),r:+val('pr')}],'Indent '+i.id);i.st='Converted';toast(o.id+(o.st==='Approved'?' approved and sent to vendor':' sent for approval'))})},
+ ack:d=>{const o=findPO(d.id);o.st='Acknowledged';o.hist.push({d:iso(T0),w:who(),t:'Acknowledged by vendor'});log('Acknowledged '+o.id);toast(o.id+' acknowledged');render()},
+ disp:d=>modal('Dispatch '+d.id,`<div class="form"><label class="fl">Vehicle number<input class="f" id="vh" value="GJ01 CT 2290"></label><label class="fl">Expected at site<input class="f" id="vd" type="date" value="${dIn(1)}"></label></div>`,'Mark dispatched',()=>{const o=findPO(d.id);o.st='Dispatched';o.veh=val('vh');o.del=val('vd')||o.del;o.hist.push({d:iso(T0),w:who(),t:'Dispatched on '+o.veh});log('Dispatched '+o.id);toast('Site notified of dispatch')}),
+ grn:d=>{const o=findPO(d.id);modal('Receive '+o.id,`<p class="mu" style="margin:0">${VENDORS[o.v].n} · vehicle ${esc(o.veh)||'not given'}</p>${tbl(['Material','#Pending','#Received now'],o.items.map((i,k)=>`<tr><td>${MATS[i.m].n}</td><td class="n">${num(i.q-i.rc,2)} ${MATS[i.m].u}</td><td class="n"><input class="q" id="g-${k}" type="number" step="any" min="0" value="${+(i.q-i.rc).toFixed(2)}"></td></tr>`))}<label class="fl">Quality check<select class="f" id="gq"><option>Passed, test certificate received</option><option>Passed, sample sent to lab</option></select></label>`,'Record receipt',()=>{o.items.forEach((i,k)=>{const q=+val('g-'+k)||0;i.rc+=q;S.stock[o.p]=S.stock[o.p]||{};if(!/^RMC/.test(i.m))S.stock[o.p][i.m]=(S.stock[o.p][i.m]||0)+q});o.st=o.items.every(i=>i.rc>=i.q-1e-6)?'Received':'Part received';o.hist.push({d:iso(T0),w:who(),t:'Material received. '+val('gq')});log('Received material on '+o.id);toast('Receipt saved. Stock updated')})},
+ vinvnew:d=>{const o=findPO(d.id);modal('Submit invoice for '+o.id,`<label class="fl">Invoice number<input class="f" id="vn" value="INV/${o.id.slice(-3)}/26"></label>${tbl(['Material','#Received at site','#Invoice qty','#Rate'],o.items.map((i,k)=>`<tr><td>${MATS[i.m].n}</td><td class="n">${num(i.rc,2)}</td><td class="n"><input class="q" id="vq-${k}" type="number" step="any" value="${i.rc}"></td><td class="n"><input class="q" id="vr-${k}" type="number" value="${i.r}"></td></tr>`))}<label class="fl">Invoice copy<input class="f" type="file" id="vfile"></label>`,'Submit invoice',()=>{o.inv={no:val('vn'),d:iso(T0),items:o.items.map((i,k)=>({q:+val('vq-'+k),r:+val('vr-'+k)})),st:'Submitted'};o.st='Invoiced';o.hist.push({d:iso(T0),w:who(),t:'Invoice '+o.inv.no+' submitted'});log('Invoice '+o.inv.no+' submitted on '+o.id);toast('Invoice sent to accounts')})},
+ pay:d=>{const o=findPO(d.id);o.inv.st='Paid';o.inv.pd=iso(T0);o.st='Paid';o.hist.push({d:iso(T0),w:who(),t:'Payment released'});log('Paid '+o.inv.no+' on '+o.id);toast('Payment released to '+VENDORS[o.v].n);render()},
+ hold:d=>{const o=findPO(d.id);o.inv.st='Hold';o.hist.push({d:iso(T0),w:who(),t:'Invoice on hold: '+match(o).join('; ')});log('Put '+o.inv.no+' on hold');toast('Vendor sees the variance in the portal');render()},
+ racert:d=>{const b=S.ras.find(x=>x.id===d.id);b.st='Certified';log('Certified '+b.id);toast(b.id+' certified and sent to accounts');render()},
+ rapay:d=>{const b=S.ras.find(x=>x.id===d.id);b.st='Paid';const w=S.wos.find(x=>x.id===b.wo);if(w)w.billed+=b.amt;log('Paid '+b.id);toast('Payment released to '+CONTRACTORS[b.c].n);render()},
+ rasub:()=>{const c=S.ui.con;const w=S.wos.find(x=>x.c===c);const b={id:'RA-'+String(13+S.ras.length),wo:w.id,c,p:w.p,amt:+val('ra-a')||0,pct:+val('ra-p')||0,d:iso(T0),st:'Submitted'};if(!b.amt){toast('Enter an amount');return}S.ras.unshift(b);log('Submitted '+b.id+' for '+amt(b.amt));toast(b.id+' sent to HOD Projects');render()},
+ msdone:d=>{const p=Object.values(S.P).find(x=>x.ms.some(m=>m.id===d.id));const m=p.ms.find(x=>x.id===d.id);
+  const booked=p.id==='P1'?S.units.filter(u=>u.st==='Booked'):[];
+  modal('Complete: '+m.n,`<p style="margin:0">${p.n}.${m.dem?` This raises a <b>${m.dem}% demand</b> on ${booked.length} booked units, total <b>${amt(sum(booked,u=>u.price*m.dem/100))}</b>, due in 15 days. Sales and Accounts see it at once.`:' No customer demand is linked.'}</p>`,'Mark complete',()=>{m.st='done';m.d=iso(T0);const nx=p.ms.find(x=>x.st==='plan');if(nx)nx.st='wip';if(m.dem){booked.forEach(u=>S.dem.unshift({id:'DM-'+u.id+'-'+m.id,unit:u.id,p:p.id,cust:u.cust,ms:m.n,pct:m.dem,amt:Math.round(u.price*m.dem/100),raised:iso(T0),due:dIn(15),st:'Due'}))}log('Completed milestone: '+m.n+(m.dem?`, ${booked.length} demands raised`:''));toast(m.dem?booked.length+' demand letters raised':'Milestone completed')})},
+ dprsave:()=>{const p=S.P.P1;const pr=Math.min(100,Math.max(0,+val('d-prog')||p.prog));S.dprs.unshift({d:iso(T0),p:'P1',act:val('d-act'),prog:pr,lab:+val('d-lab')||0,issues:val('d-iss')||'None',by:'Site Engineer'});p.prog=pr;log('Daily report: '+val('d-act')+', '+pr+'%');toast('Report submitted. Planner updated');render()},
+ indsave:()=>{const i={id:'IND-'+(120+S.indents.length),p:'P1',m:val('i-m'),q:+val('i-q')||0,need:val('i-d')||dIn(5),st:'Open',by:'Site Engineer',note:val('i-n')};if(!i.q){toast('Enter a quantity');return}S.indents.unshift(i);log('Raised indent '+i.id);toast(i.id+' sent to procurement');render()},
+ labsave:()=>{const L=S.labour[iso(T0)]=S.labour[iso(T0)]||{};Object.keys(CONTRACTORS).forEach(c=>{const e=$('#lab-'+c);if(e)L[c]=+e.value||0});log('Labour attendance marked');toast('Attendance saved');render()},
+ issue:()=>{const p=S.ui.proj;const m=val('is-m');const q=+val('is-q')||0;if(!m||!q){toast('Pick material and quantity');return}const st=S.stock[p];if(q>st[m]){toast('Only '+num(st[m],2)+' in stock');return}st[m]-=q;const c=val('is-c');S.issues.unshift({d:iso(T0),p,m,q,to:CONTRACTORS[c]?.n||c});log(`Issued ${num(q,2)} ${MATS[m].u} ${MATS[m].n}`);toast('Issued');render()},
+ demrec:d=>{const x=S.dem.find(y=>y.id===d.id);x.st='Received';log('Receipt recorded for '+x.unit);toast('Receipt recorded for '+x.unit);render()},
+ demrem:d=>{const x=S.dem.find(y=>y.id===d.id);log('Reminder queued for '+x.unit);toast('Reminder queued for '+x.cust+'. Sending needs email or WhatsApp set up')},
+ leadmv:d=>{const cols=['New','Contacted','Site visit','Negotiation','Booked','Lost'];const l=S.leads.find(x=>x.id===d.id);l.st=cols[cols.indexOf(l.st)+1];log(`Lead ${l.n} moved to ${l.st}`);toast(l.n+' moved to '+l.st);render()},
+ newlead:()=>modal('Add lead',`<div class="form"><label class="fl">Name<input class="f" id="ln"></label><label class="fl">Source<select class="f" id="ls"><option>Website</option><option>Walk in</option><option>Channel partner</option><option>Referral</option><option>Property portal</option></select></label><label class="fl">Project<select class="f" id="lp">${Object.values(S.P).map(p=>`<option value="${p.id}">${p.n}</option>`).join('')}</select></label><label class="fl">Requirement<input class="f" id="lr" placeholder="3 BHK, ₹1.2 Cr"></label></div>`,'Add lead',()=>{if(!val('ln')){toast('Enter a name');return false}S.leads.unshift({id:'L'+(200+S.leads.length),n:val('ln'),src:val('ls'),p:val('lp'),need:val('lr')||'Not given',st:'New',next:dIn(1),owner:'Sales exec 1'});log('Added lead '+val('ln'));toast('Lead added')}),
+ unit:d=>{const u=S.units.find(x=>x.id===d.id);const ds=S.dem.filter(x=>x.unit===u.id);const plan=[['Booking',10],['Agreement',10],['Raft casting complete',15],['Podium top slab complete',10],['Typical slab 5',10],['Typical slab 10',10],['Typical slab 15',10],['Top slab',10],['Possession',15]];
+  modal('Unit '+u.id,`<p style="margin:0">${u.type} · floor ${u.f} · ${amt(u.price)} · ${bdg(u.st)} ${u.cust?'· '+esc(u.cust):''}</p>${u.st==='Booked'?tbl(['Milestone','#Share','#Amount','Status'],plan.map(([n,pc],i)=>{const dm=ds.find(x=>x.ms===n);const s=i<2?'Received':dm?dm.st:'Not raised';return `<tr><td>${n}</td><td class="n">${pc}%</td><td class="n">${amt(u.price*pc/100)}</td><td>${bdg(s)}</td></tr>`})):`<p class="mu">Not booked. Sales can hold this unit for 48 hours or book it.</p>`}`)},
+ rulesave:()=>{S.th1=+val('th1')||S.th1;S.th2=Math.max(S.th1,+val('th2')||S.th2);log('Approval rules changed');toast('Rules saved');render()},
+ normsave:()=>{const s=S.ui.nstage||'Podium';Object.keys(S.norms[s]).forEach(m=>{S.norms[s][m]=+val('nm-'+m)||0});log('Material norms changed for '+s);toast('Norms saved. Planner updated');render()},
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-stop]'))return;
+ if(e.target===$('#mw')){close();return}
+ const a=e.target.closest('[data-a]');if(!a||!A[a.dataset.a])return;
+ if(a.matches('input'))return;
+ A[a.dataset.a](a.dataset,a);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches('.rc'))A.login(e.target.dataset)});
+$('#switch').addEventListener('click',()=>{S.ui.role=null;render();scrollTo(0,0)});
+$('#reset').addEventListener('click',()=>{S=seed();save();toast('Demo data reset');render()});
+render();
+}
+</script>
+</body>
+</html>
